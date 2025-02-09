@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Draftpad</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="editor-shell">
+    <header class="editor-header">
+      <h1>Draftpad</h1>
+    </header>
+    <input id="draft-title" class="title-input" type="text" placeholder="Untitled draft" aria-label="Draft title">
+    <textarea id="draft-body" class="body-input" placeholder="Start writing..." aria-label="Draft text"></textarea>
+    <footer class="metrics-bar">
+      <span id="word-count">0 words</span>
+      <span id="char-count">0 characters</span>
+    </footer>
+  </main>
+  <script defer src="app.js"></script>
+</body>
+</html>
