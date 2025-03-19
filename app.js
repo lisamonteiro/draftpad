@@ -1,5 +1,8 @@
 (function () {
   const { analyzeDraft } = window.DraftPad.stats;
+  const { loadDraft, saveDraft } = window.DraftPad.storage;
+
+  const titleEl = document.getElementById("draft-title");
   const bodyEl = document.getElementById("draft-body");
   const wordEl = document.getElementById("word-count");
   const charEl = document.getElementById("char-count");
@@ -17,6 +20,16 @@
       metrics.readingMinutes === 0 ? "0 min read" : metrics.readingMinutes + " min read";
   }
 
-  bodyEl.addEventListener("input", updateMetrics);
+  function handleChange() {
+    updateMetrics();
+    saveDraft({ title: titleEl.value, body: bodyEl.value });
+  }
+
+  const saved = loadDraft();
+  titleEl.value = saved.title;
+  bodyEl.value = saved.body;
+
+  titleEl.addEventListener("input", handleChange);
+  bodyEl.addEventListener("input", handleChange);
   updateMetrics();
 })();
