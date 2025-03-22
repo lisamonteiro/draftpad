@@ -7,6 +7,9 @@
   const wordEl = document.getElementById("word-count");
   const charEl = document.getElementById("char-count");
   const readTimeEl = document.getElementById("read-time");
+  const statusEl = document.getElementById("save-status");
+
+  let saveTimer = null;
 
   function pluralize(count, singular, plural) {
     return count + " " + (count === 1 ? singular : plural);
@@ -20,9 +23,16 @@
       metrics.readingMinutes === 0 ? "0 min read" : metrics.readingMinutes + " min read";
   }
 
+  function flushSave() {
+    saveDraft({ title: titleEl.value, body: bodyEl.value });
+    statusEl.textContent = "Saved";
+  }
+
   function handleChange() {
     updateMetrics();
-    saveDraft({ title: titleEl.value, body: bodyEl.value });
+    statusEl.textContent = "Saving...";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushSave, 350);
   }
 
   const saved = loadDraft();
@@ -31,5 +41,6 @@
 
   titleEl.addEventListener("input", handleChange);
   bodyEl.addEventListener("input", handleChange);
+  window.addEventListener("beforeunload", flushSave);
   updateMetrics();
 })();
