@@ -6,6 +6,8 @@
   const bodyEl = document.getElementById("draft-body");
   const wordEl = document.getElementById("word-count");
   const charEl = document.getElementById("char-count");
+  const sentenceEl = document.getElementById("sentence-count");
+  const paragraphEl = document.getElementById("paragraph-count");
   const readTimeEl = document.getElementById("read-time");
   const statusEl = document.getElementById("save-status");
 
@@ -19,6 +21,8 @@
     const metrics = analyzeDraft(bodyEl.value);
     wordEl.textContent = pluralize(metrics.words, "word", "words");
     charEl.textContent = pluralize(metrics.characters, "character", "characters");
+    sentenceEl.textContent = pluralize(metrics.sentences, "sentence", "sentences");
+    paragraphEl.textContent = pluralize(metrics.paragraphs, "paragraph", "paragraphs");
     readTimeEl.textContent =
       metrics.readingMinutes === 0 ? "0 min read" : metrics.readingMinutes + " min read";
   }
