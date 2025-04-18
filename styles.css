@@ -92,10 +92,12 @@ body {
 
 .metrics-bar {
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
   margin-top: 0.85rem;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 600px) {
@@ -105,5 +107,10 @@ body {
 
   .body-input {
     padding: 1rem;
+  }
+
+  .metrics-bar {
+    gap: 0.4rem 0.9rem;
+    font-size: 0.8rem;
   }
 }
