@@ -7,21 +7,30 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="editor-shell">
-    <header class="editor-header">
-      <h1>Draftpad</h1>
-      <span id="save-status" class="save-status" aria-live="polite">Saved</span>
-    </header>
-    <input id="draft-title" class="title-input" type="text" placeholder="Untitled draft" aria-label="Draft title">
-    <textarea id="draft-body" class="body-input" placeholder="Start writing..." aria-label="Draft text"></textarea>
-    <footer class="metrics-bar">
-      <span id="word-count">0 words</span>
-      <span id="char-count">0 characters</span>
-      <span id="sentence-count">0 sentences</span>
-      <span id="paragraph-count">0 paragraphs</span>
-      <span id="read-time">0 min read</span>
-    </footer>
-  </main>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Saved drafts">
+      <div class="sidebar-header">
+        <h1>Draftpad</h1>
+        <button id="new-draft-btn" class="btn btn-primary" type="button">New draft</button>
+      </div>
+      <ul id="draft-list" class="draft-list"></ul>
+    </aside>
+
+    <main class="editor-shell">
+      <header class="editor-header">
+        <span id="save-status" class="save-status" aria-live="polite">Saved</span>
+      </header>
+      <input id="draft-title" class="title-input" type="text" placeholder="Untitled draft" aria-label="Draft title">
+      <textarea id="draft-body" class="body-input" placeholder="Start writing..." aria-label="Draft text"></textarea>
+      <footer class="metrics-bar">
+        <span id="word-count">0 words</span>
+        <span id="char-count">0 characters</span>
+        <span id="sentence-count">0 sentences</span>
+        <span id="paragraph-count">0 paragraphs</span>
+        <span id="read-time">0 min read</span>
+      </footer>
+    </main>
+  </div>
   <script defer src="stats.js"></script>
   <script defer src="storage.js"></script>
   <script defer src="app.js"></script>

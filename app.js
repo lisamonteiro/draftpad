@@ -1,9 +1,12 @@
 (function () {
   const { analyzeDraft } = window.DraftPad.stats;
-  const { loadDraft, saveDraft } = window.DraftPad.storage;
+  const { createDraftRecord, loadDrafts, saveDrafts, loadActiveId, saveActiveId } =
+    window.DraftPad.storage;
 
   const titleEl = document.getElementById("draft-title");
   const bodyEl = document.getElementById("draft-body");
+  const listEl = document.getElementById("draft-list");
+  const newBtn = document.getElementById("new-draft-btn");
   const wordEl = document.getElementById("word-count");
   const charEl = document.getElementById("char-count");
   const sentenceEl = document.getElementById("sentence-count");
@@ -11,10 +14,19 @@
   const readTimeEl = document.getElementById("read-time");
   const statusEl = document.getElementById("save-status");
 
+  let drafts = loadDrafts();
+  let activeId = loadActiveId();
+  if (!drafts.some((d) => d.id === activeId)) {
+    activeId = drafts[0].id;
+  }
   let saveTimer = null;
 
   function pluralize(count, singular, plural) {
     return count + " " + (count === 1 ? singular : plural);
+  }
+
+  function getActiveDraft() {
+    return drafts.find((d) => d.id === activeId) || drafts[0];
   }
 
   function updateMetrics() {
@@ -27,9 +39,53 @@
       metrics.readingMinutes === 0 ? "0 min read" : metrics.readingMinutes + " min read";
   }
 
+  function renderDraftList() {
+    listEl.replaceChildren();
+    for (const draft of drafts) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "draft-item-btn" + (draft.id === activeId ? " is-active" : "");
+      btn.addEventListener("click", () => selectDraft(draft.id));
+
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "draft-item-title";
+      titleSpan.textContent = draft.title.trim() || "Untitled draft";
+      btn.appendChild(titleSpan);
+
+      li.appendChild(btn);
+      listEl.appendChild(li);
+    }
+  }
+
+  function renderEditor() {
+    const active = getActiveDraft();
+    titleEl.value = active.title;
+    bodyEl.value = active.body;
+    updateMetrics();
+  }
+
+  function selectDraft(id) {
+    flushSave();
+    activeId = id;
+    saveActiveId(activeId);
+    renderEditor();
+    renderDraftList();
+  }
+
   function flushSave() {
-    saveDraft({ title: titleEl.value, body: bodyEl.value });
+    clearTimeout(saveTimer);
+    drafts = drafts
+      .map((d) =>
+        d.id === activeId
+          ? { ...d, title: titleEl.value, body: bodyEl.value, updatedAt: Date.now() }
+          : d
+      )
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+    saveDrafts(drafts);
+    saveActiveId(activeId);
     statusEl.textContent = "Saved";
+    renderDraftList();
   }
 
   function handleChange() {
@@ -39,12 +95,23 @@
     saveTimer = setTimeout(flushSave, 350);
   }
 
-  const saved = loadDraft();
-  titleEl.value = saved.title;
-  bodyEl.value = saved.body;
+  function createNewDraft() {
+    flushSave();
+    const fresh = createDraftRecord();
+    drafts = [fresh, ...drafts];
+    activeId = fresh.id;
+    saveDrafts(drafts);
+    saveActiveId(activeId);
+    renderEditor();
+    renderDraftList();
+    titleEl.focus();
+  }
 
+  newBtn.addEventListener("click", createNewDraft);
   titleEl.addEventListener("input", handleChange);
   bodyEl.addEventListener("input", handleChange);
   window.addEventListener("beforeunload", flushSave);
-  updateMetrics();
+
+  renderEditor();
+  renderDraftList();
 })();
