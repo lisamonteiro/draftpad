@@ -7,6 +7,7 @@
   --muted: #6c6960;
   --accent: #3d5a80;
   --accent-soft: #e6eef6;
+  --danger: #a63d40;
   --focus-ring: rgba(61, 90, 128, 0.28);
 }
 
@@ -79,6 +80,14 @@ body {
   opacity: 0.92;
 }
 
+.btn-danger {
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  border-color: var(--danger);
+}
+
 .draft-list {
   list-style: none;
   margin: 0;
@@ -130,7 +139,7 @@ body {
 .editor-header {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   margin-bottom: 0.75rem;
 }
 

@@ -7,6 +7,7 @@
   const bodyEl = document.getElementById("draft-body");
   const listEl = document.getElementById("draft-list");
   const newBtn = document.getElementById("new-draft-btn");
+  const deleteBtn = document.getElementById("delete-draft-btn");
   const wordEl = document.getElementById("word-count");
   const charEl = document.getElementById("char-count");
   const sentenceEl = document.getElementById("sentence-count");
@@ -66,6 +67,7 @@
   }
 
   function selectDraft(id) {
+    if (id === activeId) return;
     flushSave();
     activeId = id;
     saveActiveId(activeId);
@@ -107,7 +109,30 @@
     titleEl.focus();
   }
 
+  function deleteActiveDraft() {
+    const current = getActiveDraft();
+    const hasContent = Boolean(current.title.trim() || current.body.trim());
+    if (hasContent && !window.confirm("Delete this draft? This cannot be undone.")) {
+      return;
+    }
+    const remaining = drafts.filter((d) => d.id !== activeId);
+    if (remaining.length === 0) {
+      const fresh = createDraftRecord();
+      drafts = [fresh];
+      activeId = fresh.id;
+    } else {
+      drafts = remaining;
+      activeId = remaining[0].id;
+    }
+    saveDrafts(drafts);
+    saveActiveId(activeId);
+    statusEl.textContent = "Saved";
+    renderEditor();
+    renderDraftList();
+  }
+
   newBtn.addEventListener("click", createNewDraft);
+  deleteBtn.addEventListener("click", deleteActiveDraft);
   titleEl.addEventListener("input", handleChange);
   bodyEl.addEventListener("input", handleChange);
   window.addEventListener("beforeunload", flushSave);
