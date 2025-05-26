@@ -26,6 +26,11 @@
     return count + " " + (count === 1 ? singular : plural);
   }
 
+  function formatUpdatedTime(timestamp) {
+    const date = new Date(timestamp);
+    return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+
   function getActiveDraft() {
     return drafts.find((d) => d.id === activeId) || drafts[0];
   }
@@ -53,6 +58,17 @@
       titleSpan.className = "draft-item-title";
       titleSpan.textContent = draft.title.trim() || "Untitled draft";
       btn.appendChild(titleSpan);
+
+      const previewLine = draft.body.trim().split(/\n+/)[0] || "Empty draft";
+      const previewSpan = document.createElement("span");
+      previewSpan.className = "draft-item-preview";
+      previewSpan.textContent = previewLine;
+      btn.appendChild(previewSpan);
+
+      const metaSpan = document.createElement("span");
+      metaSpan.className = "draft-item-meta";
+      metaSpan.textContent = formatUpdatedTime(draft.updatedAt);
+      btn.appendChild(metaSpan);
 
       li.appendChild(btn);
       listEl.appendChild(li);

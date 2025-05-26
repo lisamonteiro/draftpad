@@ -126,6 +126,23 @@ body {
   white-space: nowrap;
 }
 
+.draft-item-preview {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 0.15rem;
+}
+
+.draft-item-meta {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+
 .editor-shell {
   max-width: 820px;
   width: 100%;
