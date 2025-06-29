@@ -31,6 +31,16 @@
     return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   }
 
+  function getDraftLabel(draft) {
+    const explicit = draft.title.trim();
+    if (explicit) return explicit;
+    const firstLine = draft.body
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .find(Boolean);
+    return firstLine ? firstLine.slice(0, 48) : "Untitled draft";
+  }
+
   function getActiveDraft() {
     return drafts.find((d) => d.id === activeId) || drafts[0];
   }
@@ -56,10 +66,14 @@
 
       const titleSpan = document.createElement("span");
       titleSpan.className = "draft-item-title";
-      titleSpan.textContent = draft.title.trim() || "Untitled draft";
+      titleSpan.textContent = getDraftLabel(draft);
       btn.appendChild(titleSpan);
 
-      const previewLine = draft.body.trim().split(/\n+/)[0] || "Empty draft";
+      const lines = draft.body
+        .split(/\n+/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const previewLine = draft.title.trim() ? lines[0] || "Empty draft" : lines[1] || "Empty draft";
       const previewSpan = document.createElement("span");
       previewSpan.className = "draft-item-preview";
       previewSpan.textContent = previewLine;
