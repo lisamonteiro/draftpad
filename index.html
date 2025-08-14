@@ -31,8 +31,21 @@
         <span id="read-time">0 min read</span>
       </footer>
     </main>
+
+    <aside class="thread-panel" aria-label="Thread preview">
+      <div class="thread-header">
+        <h2>Thread preview</h2>
+        <select id="char-limit" class="select-input" aria-label="Character limit per post">
+          <option value="280">280 chars</option>
+          <option value="300">300 chars</option>
+          <option value="500">500 chars</option>
+        </select>
+      </div>
+      <ol id="thread-list" class="thread-list"></ol>
+    </aside>
   </div>
   <script defer src="stats.js"></script>
+  <script defer src="splitter.js"></script>
   <script defer src="storage.js"></script>
   <script defer src="app.js"></script>
 </body>

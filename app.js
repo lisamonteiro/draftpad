@@ -1,5 +1,6 @@
 (function () {
   const { analyzeDraft } = window.DraftPad.stats;
+  const { splitIntoPosts } = window.DraftPad.splitter;
   const { createDraftRecord, loadDrafts, saveDrafts, loadActiveId, saveActiveId } =
     window.DraftPad.storage;
 
@@ -14,6 +15,8 @@
   const paragraphEl = document.getElementById("paragraph-count");
   const readTimeEl = document.getElementById("read-time");
   const statusEl = document.getElementById("save-status");
+  const limitEl = document.getElementById("char-limit");
+  const threadListEl = document.getElementById("thread-list");
 
   let drafts = loadDrafts();
   let activeId = loadActiveId();
@@ -45,6 +48,41 @@
     return drafts.find((d) => d.id === activeId) || drafts[0];
   }
 
+  function renderThread() {
+    const limit = Number(limitEl.value) || 280;
+    const posts = splitIntoPosts(bodyEl.value, { limit });
+    threadListEl.replaceChildren();
+
+    if (posts.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "thread-empty";
+      empty.textContent = "Write in the editor to preview thread posts.";
+      threadListEl.appendChild(empty);
+      return;
+    }
+
+    posts.forEach((post, index) => {
+      const li = document.createElement("li");
+      li.className = "thread-card";
+
+      const textDiv = document.createElement("div");
+      textDiv.textContent = post;
+      li.appendChild(textDiv);
+
+      const footer = document.createElement("div");
+      footer.className = "thread-card-footer";
+      const label = document.createElement("span");
+      label.textContent = "Post " + (index + 1) + " of " + posts.length;
+      const count = document.createElement("span");
+      count.textContent = post.length + " / " + limit;
+      footer.appendChild(label);
+      footer.appendChild(count);
+      li.appendChild(footer);
+
+      threadListEl.appendChild(li);
+    });
+  }
+
   function updateMetrics() {
     const metrics = analyzeDraft(bodyEl.value);
     wordEl.textContent = pluralize(metrics.words, "word", "words");
@@ -53,6 +91,7 @@
     paragraphEl.textContent = pluralize(metrics.paragraphs, "paragraph", "paragraphs");
     readTimeEl.textContent =
       metrics.readingMinutes === 0 ? "0 min read" : metrics.readingMinutes + " min read";
+    renderThread();
   }
 
   function renderDraftList() {
@@ -163,6 +202,7 @@
 
   newBtn.addEventListener("click", createNewDraft);
   deleteBtn.addEventListener("click", deleteActiveDraft);
+  limitEl.addEventListener("change", renderThread);
   titleEl.addEventListener("input", handleChange);
   bodyEl.addEventListener("input", handleChange);
   window.addEventListener("beforeunload", flushSave);
