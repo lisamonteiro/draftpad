@@ -16,6 +16,7 @@
   const readTimeEl = document.getElementById("read-time");
   const statusEl = document.getElementById("save-status");
   const limitEl = document.getElementById("char-limit");
+  const numberPostsEl = document.getElementById("number-posts");
   const threadListEl = document.getElementById("thread-list");
 
   let drafts = loadDrafts();
@@ -50,7 +51,8 @@
 
   function renderThread() {
     const limit = Number(limitEl.value) || 280;
-    const posts = splitIntoPosts(bodyEl.value, { limit });
+    const numbered = numberPostsEl.checked;
+    const posts = splitIntoPosts(bodyEl.value, { limit, numbered });
     threadListEl.replaceChildren();
 
     if (posts.length === 0) {
@@ -203,6 +205,7 @@
   newBtn.addEventListener("click", createNewDraft);
   deleteBtn.addEventListener("click", deleteActiveDraft);
   limitEl.addEventListener("change", renderThread);
+  numberPostsEl.addEventListener("change", renderThread);
   titleEl.addEventListener("input", handleChange);
   bodyEl.addEventListener("input", handleChange);
   window.addEventListener("beforeunload", flushSave);
