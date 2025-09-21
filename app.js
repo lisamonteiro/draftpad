@@ -49,6 +49,20 @@
     return drafts.find((d) => d.id === activeId) || drafts[0];
   }
 
+  async function copyText(text, buttonEl) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      const original = buttonEl.textContent;
+      buttonEl.textContent = "Copied";
+      setTimeout(() => {
+        buttonEl.textContent = original;
+      }, 1200);
+    } catch (_err) {
+      buttonEl.textContent = "Copy failed";
+    }
+  }
+
   function renderThread() {
     const limit = Number(limitEl.value) || 280;
     const numbered = numberPostsEl.checked;
@@ -73,12 +87,26 @@
 
       const footer = document.createElement("div");
       footer.className = "thread-card-footer";
+
       const label = document.createElement("span");
       label.textContent = "Post " + (index + 1) + " of " + posts.length;
+
+      const actions = document.createElement("div");
+      actions.className = "thread-card-actions";
+
       const count = document.createElement("span");
       count.textContent = post.length + " / " + limit;
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn btn-small";
+      copyBtn.textContent = "Copy";
+      copyBtn.addEventListener("click", () => copyText(post, copyBtn));
+
+      actions.appendChild(count);
+      actions.appendChild(copyBtn);
       footer.appendChild(label);
-      footer.appendChild(count);
+      footer.appendChild(actions);
       li.appendChild(footer);
 
       threadListEl.appendChild(li);
