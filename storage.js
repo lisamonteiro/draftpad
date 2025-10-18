@@ -3,6 +3,14 @@
   const LEGACY_KEY = "draftpad:current";
   const DRAFTS_KEY = "draftpad:drafts";
   const ACTIVE_KEY = "draftpad:activeId";
+  const PREFS_KEY = "draftpad:prefs";
+
+  const DEFAULT_PREFS = {
+    theme: "light",
+    charLimit: 280,
+    numbered: true,
+    wordGoal: 0,
+  };
 
   function safeParse(raw, fallback) {
     if (typeof raw !== "string" || !raw) return fallback;
@@ -71,15 +79,43 @@
     }
   }
 
+  function loadPrefs(storage) {
+    const store = storage || root.localStorage;
+    const saved = safeParse(store.getItem(PREFS_KEY), null);
+    if (!saved || typeof saved !== "object") {
+      return { ...DEFAULT_PREFS };
+    }
+    return {
+      theme: saved.theme === "dark" ? "dark" : "light",
+      charLimit: [280, 300, 500].includes(Number(saved.charLimit)) ? Number(saved.charLimit) : 280,
+      numbered: typeof saved.numbered === "boolean" ? saved.numbered : true,
+      wordGoal: Number.isFinite(Number(saved.wordGoal)) && Number(saved.wordGoal) >= 0 ? Math.floor(Number(saved.wordGoal)) : 0,
+    };
+  }
+
+  function savePrefs(prefs, storage) {
+    const store = storage || root.localStorage;
+    try {
+      store.setItem(PREFS_KEY, JSON.stringify(prefs));
+      return true;
+    } catch (_err) {
+      return false;
+    }
+  }
+
   ns.storage = {
     LEGACY_KEY,
     DRAFTS_KEY,
     ACTIVE_KEY,
+    PREFS_KEY,
+    DEFAULT_PREFS,
     safeParse,
     createDraftRecord,
     loadDrafts,
     saveDrafts,
     loadActiveId,
     saveActiveId,
+    loadPrefs,
+    savePrefs,
   };
 })(globalThis);
