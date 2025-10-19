@@ -19,7 +19,10 @@
     <main class="editor-shell">
       <header class="editor-header">
         <span id="save-status" class="save-status" aria-live="polite">Saved</span>
-        <button id="delete-draft-btn" class="btn btn-danger" type="button">Delete draft</button>
+        <div class="header-actions">
+          <button id="theme-toggle-btn" class="btn" type="button">Dark mode</button>
+          <button id="delete-draft-btn" class="btn btn-danger" type="button">Delete draft</button>
+        </div>
       </header>
       <input id="draft-title" class="title-input" type="text" placeholder="Untitled draft" aria-label="Draft title">
       <textarea id="draft-body" class="body-input" placeholder="Start writing..." aria-label="Draft text"></textarea>

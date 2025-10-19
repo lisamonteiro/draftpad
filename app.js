@@ -1,14 +1,22 @@
 (function () {
   const { analyzeDraft } = window.DraftPad.stats;
   const { splitIntoPosts } = window.DraftPad.splitter;
-  const { createDraftRecord, loadDrafts, saveDrafts, loadActiveId, saveActiveId } =
-    window.DraftPad.storage;
+  const {
+    createDraftRecord,
+    loadDrafts,
+    saveDrafts,
+    loadActiveId,
+    saveActiveId,
+    loadPrefs,
+    savePrefs,
+  } = window.DraftPad.storage;
 
   const titleEl = document.getElementById("draft-title");
   const bodyEl = document.getElementById("draft-body");
   const listEl = document.getElementById("draft-list");
   const newBtn = document.getElementById("new-draft-btn");
   const deleteBtn = document.getElementById("delete-draft-btn");
+  const themeBtn = document.getElementById("theme-toggle-btn");
   const wordEl = document.getElementById("word-count");
   const charEl = document.getElementById("char-count");
   const sentenceEl = document.getElementById("sentence-count");
@@ -21,10 +29,18 @@
 
   let drafts = loadDrafts();
   let activeId = loadActiveId();
+  let prefs = loadPrefs();
   if (!drafts.some((d) => d.id === activeId)) {
     activeId = drafts[0].id;
   }
   let saveTimer = null;
+
+  function applyPrefs() {
+    document.documentElement.setAttribute("data-theme", prefs.theme);
+    themeBtn.textContent = prefs.theme === "dark" ? "Light mode" : "Dark mode";
+    limitEl.value = String(prefs.charLimit);
+    numberPostsEl.checked = prefs.numbered;
+  }
 
   function pluralize(count, singular, plural) {
     return count + " " + (count === 1 ? singular : plural);
@@ -64,9 +80,10 @@
   }
 
   function renderThread() {
-    const limit = Number(limitEl.value) || 280;
-    const numbered = numberPostsEl.checked;
-    const posts = splitIntoPosts(bodyEl.value, { limit, numbered });
+    const posts = splitIntoPosts(bodyEl.value, {
+      limit: prefs.charLimit,
+      numbered: prefs.numbered,
+    });
     threadListEl.replaceChildren();
 
     if (posts.length === 0) {
@@ -95,7 +112,7 @@
       actions.className = "thread-card-actions";
 
       const count = document.createElement("span");
-      count.textContent = post.length + " / " + limit;
+      count.textContent = post.length + " / " + prefs.charLimit;
 
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
@@ -230,14 +247,31 @@
     renderDraftList();
   }
 
+  themeBtn.addEventListener("click", () => {
+    prefs = { ...prefs, theme: prefs.theme === "dark" ? "light" : "dark" };
+    savePrefs(prefs);
+    applyPrefs();
+  });
+
+  limitEl.addEventListener("change", () => {
+    prefs = { ...prefs, charLimit: Number(limitEl.value) || 280 };
+    savePrefs(prefs);
+    renderThread();
+  });
+
+  numberPostsEl.addEventListener("change", () => {
+    prefs = { ...prefs, numbered: numberPostsEl.checked };
+    savePrefs(prefs);
+    renderThread();
+  });
+
   newBtn.addEventListener("click", createNewDraft);
   deleteBtn.addEventListener("click", deleteActiveDraft);
-  limitEl.addEventListener("change", renderThread);
-  numberPostsEl.addEventListener("change", renderThread);
   titleEl.addEventListener("input", handleChange);
   bodyEl.addEventListener("input", handleChange);
   window.addEventListener("beforeunload", flushSave);
 
+  applyPrefs();
   renderEditor();
   renderDraftList();
 })();

@@ -7,8 +7,23 @@
   --muted: #6c6960;
   --accent: #3d5a80;
   --accent-soft: #e6eef6;
+  --hover-tint: rgba(0, 0, 0, 0.04);
   --danger: #a63d40;
   --focus-ring: rgba(61, 90, 128, 0.28);
+}
+
+[data-theme="dark"] {
+  --bg: #17181a;
+  --surface: #1f2124;
+  --sidebar-bg: #1b1d20;
+  --border: #2e3238;
+  --text: #ecebe6;
+  --muted: #9da2ab;
+  --accent: #7aa2d4;
+  --accent-soft: rgba(122, 162, 212, 0.16);
+  --hover-tint: rgba(255, 255, 255, 0.05);
+  --danger: #e07a7d;
+  --focus-ring: rgba(122, 162, 212, 0.3);
 }
 
 * {
@@ -63,6 +78,12 @@ body {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .checkbox-row {
@@ -136,7 +157,7 @@ body {
 }
 
 .draft-item-btn:hover {
-  background: rgba(0, 0, 0, 0.04);
+  background: var(--hover-tint);
 }
 
 .draft-item-btn.is-active {
