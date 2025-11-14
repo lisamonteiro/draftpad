@@ -26,6 +26,10 @@
   const limitEl = document.getElementById("char-limit");
   const numberPostsEl = document.getElementById("number-posts");
   const threadListEl = document.getElementById("thread-list");
+  const wordGoalEl = document.getElementById("word-goal");
+  const goalLabelEl = document.getElementById("goal-label");
+  const goalTrackEl = document.getElementById("goal-track");
+  const goalFillEl = document.getElementById("goal-fill");
 
   let drafts = loadDrafts();
   let activeId = loadActiveId();
@@ -40,6 +44,7 @@
     themeBtn.textContent = prefs.theme === "dark" ? "Light mode" : "Dark mode";
     limitEl.value = String(prefs.charLimit);
     numberPostsEl.checked = prefs.numbered;
+    wordGoalEl.value = prefs.wordGoal > 0 ? String(prefs.wordGoal) : "";
   }
 
   function pluralize(count, singular, plural) {
@@ -63,6 +68,22 @@
 
   function getActiveDraft() {
     return drafts.find((d) => d.id === activeId) || drafts[0];
+  }
+
+  function updateGoal(wordCount) {
+    const goal = prefs.wordGoal;
+    if (!goal || goal <= 0) {
+      goalLabelEl.textContent = "No goal set";
+      goalFillEl.style.width = "0%";
+      goalFillEl.classList.remove("is-complete");
+      goalTrackEl.setAttribute("aria-valuenow", "0");
+      return;
+    }
+    const percent = Math.min(100, Math.round((wordCount / goal) * 100));
+    goalLabelEl.textContent = wordCount + " / " + goal + " words (" + percent + "%)";
+    goalFillEl.style.width = percent + "%";
+    goalFillEl.classList.toggle("is-complete", wordCount >= goal);
+    goalTrackEl.setAttribute("aria-valuenow", String(percent));
   }
 
   async function copyText(text, buttonEl) {
@@ -138,6 +159,7 @@
     paragraphEl.textContent = pluralize(metrics.paragraphs, "paragraph", "paragraphs");
     readTimeEl.textContent =
       metrics.readingMinutes === 0 ? "0 min read" : metrics.readingMinutes + " min read";
+    updateGoal(metrics.words);
     renderThread();
   }
 
@@ -263,6 +285,13 @@
     prefs = { ...prefs, numbered: numberPostsEl.checked };
     savePrefs(prefs);
     renderThread();
+  });
+
+  wordGoalEl.addEventListener("input", () => {
+    const raw = Number(wordGoalEl.value);
+    prefs = { ...prefs, wordGoal: Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0 };
+    savePrefs(prefs);
+    updateGoal(analyzeDraft(bodyEl.value).words);
   });
 
   newBtn.addEventListener("click", createNewDraft);

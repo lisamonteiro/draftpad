@@ -26,6 +26,16 @@
       </header>
       <input id="draft-title" class="title-input" type="text" placeholder="Untitled draft" aria-label="Draft title">
       <textarea id="draft-body" class="body-input" placeholder="Start writing..." aria-label="Draft text"></textarea>
+      <div class="goal-bar" aria-label="Word count goal">
+        <div class="goal-controls">
+          <label for="word-goal">Goal</label>
+          <input id="word-goal" class="goal-input" type="number" min="0" step="50" placeholder="0" aria-label="Target word count">
+          <span id="goal-label" class="goal-label">No goal set</span>
+        </div>
+        <div class="goal-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goal-track">
+          <div id="goal-fill" class="goal-fill"></div>
+        </div>
+      </div>
       <footer class="metrics-bar">
         <span id="word-count">0 words</span>
         <span id="char-count">0 characters</span>

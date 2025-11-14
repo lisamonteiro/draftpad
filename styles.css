@@ -9,6 +9,7 @@
   --accent-soft: #e6eef6;
   --hover-tint: rgba(0, 0, 0, 0.04);
   --danger: #a63d40;
+  --success: #2f7d4d;
   --focus-ring: rgba(61, 90, 128, 0.28);
 }
 
@@ -23,6 +24,7 @@
   --accent-soft: rgba(122, 162, 212, 0.16);
   --hover-tint: rgba(255, 255, 255, 0.05);
   --danger: #e07a7d;
+  --success: #5cb880;
   --focus-ring: rgba(122, 162, 212, 0.3);
 }
 
@@ -96,7 +98,8 @@ body {
 }
 
 .btn,
-.select-input {
+.select-input,
+.goal-input {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -104,6 +107,10 @@ body {
   padding: 0.4rem 0.65rem;
   font-size: 0.82rem;
   font-weight: 500;
+}
+
+.btn,
+.select-input {
   cursor: pointer;
 }
 
@@ -267,7 +274,7 @@ body {
 .body-input {
   flex: 1;
   width: 100%;
-  min-height: 62vh;
+  min-height: 58vh;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
@@ -285,11 +292,55 @@ body {
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
+.goal-bar {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.goal-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.goal-input {
+  width: 84px;
+  padding: 0.25rem 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-label {
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-track {
+  width: 100%;
+  height: 5px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.goal-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 150ms ease;
+}
+
+.goal-fill.is-complete {
+  background: var(--success);
+}
+
 .metrics-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
-  margin-top: 0.85rem;
+  margin-top: 0.75rem;
   font-size: 0.85rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
