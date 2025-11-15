@@ -7,6 +7,7 @@
   --muted: #6c6960;
   --accent: #3d5a80;
   --accent-soft: #e6eef6;
+  --accent-border: rgba(61, 90, 128, 0.28);
   --hover-tint: rgba(0, 0, 0, 0.04);
   --danger: #a63d40;
   --success: #2f7d4d;
@@ -14,18 +15,19 @@
 }
 
 [data-theme="dark"] {
-  --bg: #17181a;
-  --surface: #1f2124;
-  --sidebar-bg: #1b1d20;
-  --border: #2e3238;
+  --bg: #16171a;
+  --surface: #1e2024;
+  --sidebar-bg: #1a1c20;
+  --border: #31363d;
   --text: #ecebe6;
-  --muted: #9da2ab;
+  --muted: #a3a8b2;
   --accent: #7aa2d4;
-  --accent-soft: rgba(122, 162, 212, 0.16);
-  --hover-tint: rgba(255, 255, 255, 0.05);
-  --danger: #e07a7d;
-  --success: #5cb880;
-  --focus-ring: rgba(122, 162, 212, 0.3);
+  --accent-soft: rgba(122, 162, 212, 0.18);
+  --accent-border: rgba(122, 162, 212, 0.42);
+  --hover-tint: rgba(255, 255, 255, 0.06);
+  --danger: #e48386;
+  --success: #62c288;
+  --focus-ring: rgba(122, 162, 212, 0.35);
 }
 
 * {
@@ -114,6 +116,14 @@ body {
   cursor: pointer;
 }
 
+.btn:focus-visible,
+.select-input:focus-visible,
+.goal-input:focus-visible,
+.draft-item-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
 .btn-small {
   padding: 0.2rem 0.5rem;
   font-size: 0.74rem;
@@ -130,8 +140,13 @@ body {
   color: #ffffff;
 }
 
+[data-theme="dark"] .btn-primary {
+  color: #101318;
+  font-weight: 600;
+}
+
 .btn-primary:hover {
-  opacity: 0.92;
+  opacity: 0.9;
 }
 
 .btn-danger {
@@ -169,7 +184,7 @@ body {
 
 .draft-item-btn.is-active {
   background: var(--accent-soft);
-  border-color: rgba(61, 90, 128, 0.25);
+  border-color: var(--accent-border);
 }
 
 .draft-item-title {
