@@ -16,6 +16,7 @@
   const listEl = document.getElementById("draft-list");
   const newBtn = document.getElementById("new-draft-btn");
   const deleteBtn = document.getElementById("delete-draft-btn");
+  const exportTxtBtn = document.getElementById("export-txt-btn");
   const themeBtn = document.getElementById("theme-toggle-btn");
   const wordEl = document.getElementById("word-count");
   const charEl = document.getElementById("char-count");
@@ -66,6 +67,14 @@
     return firstLine ? firstLine.slice(0, 48) : "Untitled draft";
   }
 
+  function sanitizeFilename(name) {
+    const cleaned = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return cleaned || "draft";
+  }
+
   function getActiveDraft() {
     return drafts.find((d) => d.id === activeId) || drafts[0];
   }
@@ -98,6 +107,21 @@
     } catch (_err) {
       buttonEl.textContent = "Copy failed";
     }
+  }
+
+  function exportActiveDraft() {
+    flushSave();
+    const active = getActiveDraft();
+    const content = active.title.trim()
+      ? active.title.trim() + "\n\n" + active.body
+      : active.body;
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = sanitizeFilename(getDraftLabel(active)) + ".txt";
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   function renderThread() {
@@ -294,6 +318,7 @@
     updateGoal(analyzeDraft(bodyEl.value).words);
   });
 
+  exportTxtBtn.addEventListener("click", exportActiveDraft);
   newBtn.addEventListener("click", createNewDraft);
   deleteBtn.addEventListener("click", deleteActiveDraft);
   titleEl.addEventListener("input", handleChange);
