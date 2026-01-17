@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="workspace">
+  <div id="workspace" class="workspace">
     <aside class="sidebar" aria-label="Saved drafts">
       <div class="sidebar-header">
         <h1>Draftpad</h1>
@@ -20,6 +20,7 @@
       <header class="editor-header">
         <span id="save-status" class="save-status" aria-live="polite">Saved</span>
         <div class="header-actions">
+          <button id="focus-mode-btn" class="btn" type="button" aria-pressed="false">Focus mode</button>
           <button id="export-txt-btn" class="btn" type="button">Export .txt</button>
           <button id="theme-toggle-btn" class="btn" type="button">Dark mode</button>
           <button id="delete-draft-btn" class="btn btn-danger" type="button">Delete draft</button>

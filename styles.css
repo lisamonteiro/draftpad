@@ -49,6 +49,19 @@ body {
   min-height: 100vh;
 }
 
+.workspace.is-focus {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace.is-focus .sidebar,
+.workspace.is-focus .thread-panel {
+  display: none;
+}
+
+.workspace.is-focus .editor-shell {
+  max-width: 740px;
+}
+
 .sidebar,
 .thread-panel {
   background: var(--sidebar-bg);

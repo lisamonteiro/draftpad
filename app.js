@@ -16,6 +16,8 @@
   const listEl = document.getElementById("draft-list");
   const newBtn = document.getElementById("new-draft-btn");
   const deleteBtn = document.getElementById("delete-draft-btn");
+  const workspaceEl = document.getElementById("workspace");
+  const focusBtn = document.getElementById("focus-mode-btn");
   const exportTxtBtn = document.getElementById("export-txt-btn");
   const themeBtn = document.getElementById("theme-toggle-btn");
   const wordEl = document.getElementById("word-count");
@@ -39,6 +41,7 @@
     activeId = drafts[0].id;
   }
   let saveTimer = null;
+  let focusMode = false;
 
   function applyPrefs() {
     document.documentElement.setAttribute("data-theme", prefs.theme);
@@ -292,6 +295,17 @@
     renderEditor();
     renderDraftList();
   }
+
+  function setFocusMode(enabled) {
+    focusMode = Boolean(enabled);
+    workspaceEl.classList.toggle("is-focus", focusMode);
+    focusBtn.setAttribute("aria-pressed", String(focusMode));
+    focusBtn.textContent = focusMode ? "Exit focus" : "Focus mode";
+  }
+
+  focusBtn.addEventListener("click", () => {
+    setFocusMode(!focusMode);
+  });
 
   themeBtn.addEventListener("click", () => {
     prefs = { ...prefs, theme: prefs.theme === "dark" ? "light" : "dark" };
