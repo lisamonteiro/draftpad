@@ -337,6 +337,23 @@
   deleteBtn.addEventListener("click", deleteActiveDraft);
   titleEl.addEventListener("input", handleChange);
   bodyEl.addEventListener("input", handleChange);
+  document.addEventListener("keydown", (event) => {
+    const mod = event.metaKey || event.ctrlKey;
+    if (mod && event.shiftKey && event.key.toLowerCase() === "f") {
+      event.preventDefault();
+      setFocusMode(!focusMode);
+      return;
+    }
+    if (mod && event.altKey && event.key.toLowerCase() === "n") {
+      event.preventDefault();
+      createNewDraft();
+      return;
+    }
+    if (event.key === "Escape" && focusMode) {
+      setFocusMode(false);
+    }
+  });
+
   window.addEventListener("beforeunload", flushSave);
 
   applyPrefs();
