@@ -14,15 +14,32 @@
     return text.length;
   }
 
-  function countSentences(text) {
-    if (typeof text !== "string") return 0;
+  function getSentences(text) {
+    if (typeof text !== "string") return [];
     const trimmed = text.trim();
-    if (!trimmed) return 0;
-    const parts = trimmed
+    if (!trimmed) return [];
+    return trimmed
       .split(/[.!?]+(?:\s+|$)/)
       .map((item) => item.trim())
       .filter(Boolean);
-    return parts.length;
+  }
+
+  function countSentences(text) {
+    return getSentences(text).length;
+  }
+
+  function getSentenceMetrics(text) {
+    const sentences = getSentences(text);
+    if (sentences.length === 0) {
+      return { averageWords: 0, longestWords: 0 };
+    }
+    const lengths = sentences.map((sentence) => countWords(sentence));
+    const total = lengths.reduce((sum, n) => sum + n, 0);
+    const longestWords = Math.max(...lengths);
+    return {
+      averageWords: Math.round((total / sentences.length) * 10) / 10,
+      longestWords,
+    };
   }
 
   function countParagraphs(text) {
@@ -42,12 +59,15 @@
 
   function analyzeDraft(text) {
     const words = countWords(text);
+    const sentenceMetrics = getSentenceMetrics(text);
     return {
       words,
       characters: countCharacters(text),
       sentences: countSentences(text),
       paragraphs: countParagraphs(text),
       readingMinutes: estimateReadingMinutes(words),
+      avgSentenceWords: sentenceMetrics.averageWords,
+      longestSentenceWords: sentenceMetrics.longestWords,
     };
   }
 
@@ -55,7 +75,9 @@
     WORDS_PER_MINUTE,
     countWords,
     countCharacters,
+    getSentences,
     countSentences,
+    getSentenceMetrics,
     countParagraphs,
     estimateReadingMinutes,
     analyzeDraft,
