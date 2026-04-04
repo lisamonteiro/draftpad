@@ -25,6 +25,8 @@
   const sentenceEl = document.getElementById("sentence-count");
   const paragraphEl = document.getElementById("paragraph-count");
   const readTimeEl = document.getElementById("read-time");
+  const avgSentenceEl = document.getElementById("avg-sentence");
+  const longestSentenceEl = document.getElementById("longest-sentence");
   const statusEl = document.getElementById("save-status");
   const limitEl = document.getElementById("char-limit");
   const numberPostsEl = document.getElementById("number-posts");
@@ -186,6 +188,9 @@
     paragraphEl.textContent = pluralize(metrics.paragraphs, "paragraph", "paragraphs");
     readTimeEl.textContent =
       metrics.readingMinutes === 0 ? "0 min read" : metrics.readingMinutes + " min read";
+    avgSentenceEl.textContent = "Avg sentence: " + metrics.avgSentenceWords + " words";
+    longestSentenceEl.textContent =
+      "Longest sentence: " + pluralize(metrics.longestSentenceWords, "word", "words");
     updateGoal(metrics.words);
     renderThread();
   }
