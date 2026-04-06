@@ -112,6 +112,12 @@ body {
   cursor: pointer;
 }
 
+.panel-hint {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
 .btn,
 .select-input,
 .goal-input {

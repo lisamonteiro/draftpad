@@ -73,28 +73,46 @@
     return posts;
   }
 
+  function splitSections(text) {
+    return text
+      .split(/^\s*---\s*$/m)
+      .map((section) => section.trim())
+      .filter(Boolean);
+  }
+
+  function chunkSections(sections, limit) {
+    const allPosts = [];
+    for (const section of sections) {
+      const paragraphs = section
+        .split(/\n\s*\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      for (const post of chunkParagraphs(paragraphs, limit)) {
+        allPosts.push(post);
+      }
+    }
+    return allPosts;
+  }
+
   function splitIntoPosts(text, options) {
     const limit = Math.max(40, (options && options.limit) || 280);
     const numbered = Boolean(options && options.numbered);
     if (typeof text !== "string" || !text.trim()) return [];
 
-    const paragraphs = text
-      .trim()
-      .split(/\n\s*\n+/)
-      .map((p) => p.trim())
-      .filter(Boolean);
+    const sections = splitSections(text);
+    if (sections.length === 0) return [];
 
     if (!numbered) {
-      return chunkParagraphs(paragraphs, limit);
+      return chunkSections(sections, limit);
     }
 
     // Reserve space for the longest " N/N" suffix after estimating post count.
     let suffixReserve = 4;
-    let posts = chunkParagraphs(paragraphs, Math.max(20, limit - suffixReserve));
+    let posts = chunkSections(sections, Math.max(20, limit - suffixReserve));
     if (posts.length > 1) {
       const actualReserve = (" " + posts.length + "/" + posts.length).length;
       if (actualReserve !== suffixReserve) {
-        posts = chunkParagraphs(paragraphs, Math.max(20, limit - actualReserve));
+        posts = chunkSections(sections, Math.max(20, limit - actualReserve));
       }
       const total = posts.length;
       return posts.map((post, i) => post + " " + (i + 1) + "/" + total);
