@@ -120,7 +120,8 @@ body {
 
 .btn,
 .select-input,
-.goal-input {
+.goal-input,
+.search-input {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -138,6 +139,7 @@ body {
 .btn:focus-visible,
 .select-input:focus-visible,
 .goal-input:focus-visible,
+.search-input:focus-visible,
 .draft-item-btn:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--focus-ring);
@@ -174,6 +176,10 @@ body {
 
 .btn-danger:hover {
   border-color: var(--danger);
+}
+
+.search-input {
+  width: 100%;
 }
 
 .draft-list,

@@ -14,6 +14,7 @@
   const titleEl = document.getElementById("draft-title");
   const bodyEl = document.getElementById("draft-body");
   const listEl = document.getElementById("draft-list");
+  const searchEl = document.getElementById("draft-search");
   const newBtn = document.getElementById("new-draft-btn");
   const deleteBtn = document.getElementById("delete-draft-btn");
   const workspaceEl = document.getElementById("workspace");
@@ -44,6 +45,7 @@
   }
   let saveTimer = null;
   let focusMode = false;
+  let searchQuery = "";
 
   function applyPrefs() {
     document.documentElement.setAttribute("data-theme", prefs.theme);
@@ -195,9 +197,19 @@
     renderThread();
   }
 
+  function getVisibleDrafts() {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return drafts;
+    return drafts.filter(
+      (draft) =>
+        draft.title.toLowerCase().includes(query) || draft.body.toLowerCase().includes(query)
+    );
+  }
+
   function renderDraftList() {
     listEl.replaceChildren();
-    for (const draft of drafts) {
+    const visibleDrafts = getVisibleDrafts();
+    for (const draft of visibleDrafts) {
       const li = document.createElement("li");
       const btn = document.createElement("button");
       btn.type = "button";
@@ -338,6 +350,11 @@
   });
 
   exportTxtBtn.addEventListener("click", exportActiveDraft);
+  searchEl.addEventListener("input", () => {
+    searchQuery = searchEl.value;
+    renderDraftList();
+  });
+
   newBtn.addEventListener("click", createNewDraft);
   deleteBtn.addEventListener("click", deleteActiveDraft);
   titleEl.addEventListener("input", handleChange);
