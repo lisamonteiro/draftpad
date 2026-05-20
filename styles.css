@@ -265,10 +265,11 @@ body {
   gap: 0.5rem;
 }
 
-.thread-empty {
+.thread-empty,
+.draft-empty {
   font-size: 0.85rem;
   color: var(--muted);
-  padding: 0.5rem 0;
+  padding: 0.5rem 0.25rem;
 }
 
 .editor-shell {

@@ -209,6 +209,13 @@
   function renderDraftList() {
     listEl.replaceChildren();
     const visibleDrafts = getVisibleDrafts();
+    if (visibleDrafts.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "draft-empty";
+      empty.textContent = "No drafts match your filter.";
+      listEl.appendChild(empty);
+      return;
+    }
     for (const draft of visibleDrafts) {
       const li = document.createElement("li");
       const btn = document.createElement("button");
