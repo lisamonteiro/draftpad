@@ -32,6 +32,7 @@
   const limitEl = document.getElementById("char-limit");
   const numberPostsEl = document.getElementById("number-posts");
   const threadListEl = document.getElementById("thread-list");
+  const copyThreadBtn = document.getElementById("copy-thread-btn");
   const wordGoalEl = document.getElementById("word-goal");
   const goalLabelEl = document.getElementById("goal-label");
   const goalTrackEl = document.getElementById("goal-track");
@@ -131,11 +132,16 @@
     URL.revokeObjectURL(url);
   }
 
-  function renderThread() {
-    const posts = splitIntoPosts(bodyEl.value, {
+  function getCurrentPosts() {
+    return splitIntoPosts(bodyEl.value, {
       limit: prefs.charLimit,
       numbered: prefs.numbered,
     });
+  }
+
+  function renderThread() {
+    const posts = getCurrentPosts();
+    copyThreadBtn.disabled = posts.length === 0;
     threadListEl.replaceChildren();
 
     if (posts.length === 0) {
@@ -354,6 +360,13 @@
     prefs = { ...prefs, wordGoal: Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0 };
     savePrefs(prefs);
     updateGoal(analyzeDraft(bodyEl.value).words);
+  });
+
+  copyThreadBtn.addEventListener("click", () => {
+    const posts = getCurrentPosts();
+    if (posts.length === 0) return;
+    const joined = posts.join("\n\n---\n\n");
+    copyText(joined, copyThreadBtn);
   });
 
   exportTxtBtn.addEventListener("click", exportActiveDraft);
