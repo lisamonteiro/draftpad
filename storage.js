@@ -115,15 +115,31 @@
     );
   }
 
+  function isValidImportedDraft(item) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    if (typeof item.title !== "string" || typeof item.body !== "string") return false;
+    if (item.id !== undefined && (typeof item.id !== "string" || !item.id.trim())) return false;
+    if (item.updatedAt !== undefined && !Number.isFinite(item.updatedAt)) return false;
+    return true;
+  }
+
   function parseBackup(raw) {
     const parsed = safeParse(raw, null);
-    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.drafts)) {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { ok: false, error: "Backup file is not valid JSON.", drafts: [] };
+    }
+    if (!Array.isArray(parsed.drafts)) {
       return { ok: false, error: "Backup file must contain a drafts array.", drafts: [] };
+    }
+    const valid = parsed.drafts.filter(isValidImportedDraft).map((item) => createDraftRecord(item));
+    if (parsed.drafts.length > 0 && valid.length === 0) {
+      return { ok: false, error: "No valid draft records found in backup.", drafts: [] };
     }
     return {
       ok: true,
       error: "",
-      drafts: parsed.drafts.map((item) => createDraftRecord(item)),
+      drafts: valid,
+      skipped: parsed.drafts.length - valid.length,
     };
   }
 
