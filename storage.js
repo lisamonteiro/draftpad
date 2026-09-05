@@ -103,6 +103,30 @@
     }
   }
 
+  function serializeBackup(drafts) {
+    return JSON.stringify(
+      {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        drafts,
+      },
+      null,
+      2
+    );
+  }
+
+  function parseBackup(raw) {
+    const parsed = safeParse(raw, null);
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.drafts)) {
+      return { ok: false, error: "Backup file must contain a drafts array.", drafts: [] };
+    }
+    return {
+      ok: true,
+      error: "",
+      drafts: parsed.drafts.map((item) => createDraftRecord(item)),
+    };
+  }
+
   ns.storage = {
     LEGACY_KEY,
     DRAFTS_KEY,
@@ -117,5 +141,7 @@
     saveActiveId,
     loadPrefs,
     savePrefs,
+    serializeBackup,
+    parseBackup,
   };
 })(globalThis);

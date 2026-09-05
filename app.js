@@ -9,6 +9,8 @@
     saveActiveId,
     loadPrefs,
     savePrefs,
+    serializeBackup,
+    parseBackup,
   } = window.DraftPad.storage;
 
   const titleEl = document.getElementById("draft-title");
@@ -16,6 +18,9 @@
   const listEl = document.getElementById("draft-list");
   const searchEl = document.getElementById("draft-search");
   const newBtn = document.getElementById("new-draft-btn");
+  const backupExportBtn = document.getElementById("backup-export-btn");
+  const backupImportBtn = document.getElementById("backup-import-btn");
+  const backupFileInput = document.getElementById("backup-file-input");
   const deleteBtn = document.getElementById("delete-draft-btn");
   const workspaceEl = document.getElementById("workspace");
   const focusBtn = document.getElementById("focus-mode-btn");
@@ -367,6 +372,51 @@
     if (posts.length === 0) return;
     const joined = posts.join("\n\n---\n\n");
     copyText(joined, copyThreadBtn);
+  });
+
+  function exportBackup() {
+    flushSave();
+    const blob = new Blob([serializeBackup(drafts)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "draftpad-backup.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function mergeImportedDrafts(incoming) {
+    const byId = new Map(drafts.map((d) => [d.id, d]));
+    for (const record of incoming) {
+      const existing = byId.get(record.id);
+      if (!existing || record.updatedAt >= existing.updatedAt) {
+        byId.set(record.id, record);
+      }
+    }
+    drafts = Array.from(byId.values()).sort((a, b) => b.updatedAt - a.updatedAt);
+    if (!drafts.some((d) => d.id === activeId)) {
+      activeId = drafts[0].id;
+    }
+    saveDrafts(drafts);
+    saveActiveId(activeId);
+    renderEditor();
+    renderDraftList();
+  }
+
+  backupExportBtn.addEventListener("click", exportBackup);
+  backupImportBtn.addEventListener("click", () => backupFileInput.click());
+  backupFileInput.addEventListener("change", async () => {
+    const file = backupFileInput.files && backupFileInput.files[0];
+    backupFileInput.value = "";
+    if (!file) return;
+    const text = await file.text();
+    const result = parseBackup(text);
+    if (!result.ok) {
+      statusEl.textContent = result.error;
+      return;
+    }
+    mergeImportedDrafts(result.drafts);
+    statusEl.textContent = "Imported " + pluralize(result.drafts.length, "draft", "drafts");
   });
 
   exportTxtBtn.addEventListener("click", exportActiveDraft);
