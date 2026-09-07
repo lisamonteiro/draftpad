@@ -21,6 +21,7 @@
   const backupExportBtn = document.getElementById("backup-export-btn");
   const backupImportBtn = document.getElementById("backup-import-btn");
   const backupFileInput = document.getElementById("backup-file-input");
+  const importFeedbackEl = document.getElementById("import-feedback");
   const deleteBtn = document.getElementById("delete-draft-btn");
   const workspaceEl = document.getElementById("workspace");
   const focusBtn = document.getElementById("focus-mode-btn");
@@ -412,11 +413,15 @@
     const text = await file.text();
     const result = parseBackup(text);
     if (!result.ok) {
-      statusEl.textContent = result.error;
+      importFeedbackEl.textContent = result.error;
+      importFeedbackEl.classList.add("is-error");
       return;
     }
     mergeImportedDrafts(result.drafts);
-    statusEl.textContent = "Imported " + pluralize(result.drafts.length, "draft", "drafts");
+    importFeedbackEl.classList.remove("is-error");
+    const skippedNote = result.skipped ? " (" + result.skipped + " skipped)" : "";
+    importFeedbackEl.textContent =
+      "Imported " + pluralize(result.drafts.length, "draft", "drafts") + skippedNote;
   });
 
   exportTxtBtn.addEventListener("click", exportActiveDraft);

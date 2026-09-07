@@ -16,9 +16,12 @@
       <input id="draft-search" class="search-input" type="search" placeholder="Filter drafts..." aria-label="Filter drafts">
       <ul id="draft-list" class="draft-list"></ul>
       <div class="sidebar-footer">
-        <button id="backup-export-btn" class="btn btn-small" type="button">Backup JSON</button>
-        <button id="backup-import-btn" class="btn btn-small" type="button">Import JSON</button>
-        <input id="backup-file-input" type="file" accept="application/json,.json" hidden>
+        <div class="sidebar-footer-actions">
+          <button id="backup-export-btn" class="btn btn-small" type="button">Backup JSON</button>
+          <button id="backup-import-btn" class="btn btn-small" type="button">Import JSON</button>
+          <input id="backup-file-input" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p id="import-feedback" class="import-feedback" role="status" aria-live="polite"></p>
       </div>
     </aside>
 

@@ -205,9 +205,26 @@ body {
 
 .sidebar-footer {
   display: flex;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.45rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--border);
+}
+
+.sidebar-footer-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.import-feedback {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+  min-height: 1.1em;
+}
+
+.import-feedback.is-error {
+  color: var(--danger);
 }
 
 .draft-item-btn {
