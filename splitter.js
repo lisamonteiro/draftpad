@@ -1,8 +1,17 @@
 (function (root) {
   const ns = (root.DraftPad = root.DraftPad || {});
+  const URL_PATTERN = /https?:\/\/\S+/g;
+  const SHORTENED_URL_LENGTH = 23;
+
+  function measurePostLength(text) {
+    if (typeof text !== "string") return 0;
+    return text.replace(URL_PATTERN, (url) =>
+      url.length > SHORTENED_URL_LENGTH ? "x".repeat(SHORTENED_URL_LENGTH) : url
+    ).length;
+  }
 
   function splitLongPiece(text, limit) {
-    if (text.length <= limit) return [text];
+    if (measurePostLength(text) <= limit) return [text];
 
     const sentences = text.match(/[^.!?]+[.!?]*\s*/g) || [text];
     const chunks = [];
@@ -12,7 +21,7 @@
       const sentence = rawSentence.trim();
       if (!sentence) continue;
 
-      if (sentence.length > limit) {
+      if (measurePostLength(sentence) > limit) {
         if (current) {
           chunks.push(current);
           current = "";
@@ -21,7 +30,7 @@
         for (const word of words) {
           if (!current) {
             current = word;
-          } else if (current.length + 1 + word.length <= limit) {
+          } else if (measurePostLength(current + " " + word) <= limit) {
             current = current + " " + word;
           } else {
             chunks.push(current);
@@ -33,7 +42,7 @@
 
       if (!current) {
         current = sentence;
-      } else if (current.length + 1 + sentence.length <= limit) {
+      } else if (measurePostLength(current + " " + sentence) <= limit) {
         current = current + " " + sentence;
       } else {
         chunks.push(current);
@@ -60,7 +69,7 @@
     for (const piece of pieces) {
       if (!current) {
         current = piece;
-      } else if (current.length + 2 + piece.length <= limit) {
+      } else if (measurePostLength(current + "\n\n" + piece) <= limit) {
         current = current + "\n\n" + piece;
       } else {
         posts.push(current);
@@ -121,6 +130,8 @@
   }
 
   ns.splitter = {
+    SHORTENED_URL_LENGTH,
+    measurePostLength,
     splitLongPiece,
     splitIntoPosts,
   };

@@ -1,6 +1,6 @@
 (function () {
   const { analyzeDraft } = window.DraftPad.stats;
-  const { splitIntoPosts } = window.DraftPad.splitter;
+  const { splitIntoPosts, measurePostLength } = window.DraftPad.splitter;
   const {
     createDraftRecord,
     loadDrafts,
@@ -176,7 +176,7 @@
       actions.className = "thread-card-actions";
 
       const count = document.createElement("span");
-      count.textContent = post.length + " / " + prefs.charLimit;
+      count.textContent = measurePostLength(post) + " / " + prefs.charLimit;
 
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
