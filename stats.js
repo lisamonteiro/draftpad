@@ -4,9 +4,13 @@
 
   function countWords(text) {
     if (typeof text !== "string") return 0;
-    const trimmed = text.trim();
-    if (!trimmed) return 0;
-    return trimmed.split(/\s+/).length;
+    const normalized = text
+      .replace(/[\u2014\u2013]/g, " ")
+      .replace(/[\u2018\u2019]/g, "'")
+      .trim();
+    if (!normalized) return 0;
+    const tokens = normalized.match(/[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu);
+    return tokens ? tokens.length : 0;
   }
 
   function countCharacters(text) {
