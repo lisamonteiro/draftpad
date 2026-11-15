@@ -2,6 +2,8 @@
   const { analyzeDraft } = window.DraftPad.stats;
   const { splitIntoPosts, measurePostLength } = window.DraftPad.splitter;
   const {
+    DRAFTS_KEY,
+    PREFS_KEY,
     createDraftRecord,
     loadDrafts,
     saveDrafts,
@@ -448,6 +450,21 @@
     }
     if (event.key === "Escape" && focusMode) {
       setFocusMode(false);
+    }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === DRAFTS_KEY) {
+      drafts = loadDrafts();
+      if (!drafts.some((d) => d.id === activeId)) {
+        activeId = drafts[0].id;
+      }
+      renderEditor();
+      renderDraftList();
+    } else if (event.key === PREFS_KEY) {
+      prefs = loadPrefs();
+      applyPrefs();
+      updateMetrics();
     }
   });
 
