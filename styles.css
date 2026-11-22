@@ -4,7 +4,7 @@
   --sidebar-bg: #f3f1eb;
   --border: #e5e2da;
   --text: #1f1f1c;
-  --muted: #6c6960;
+  --muted: #5c5950;
   --accent: #3d5a80;
   --accent-soft: #e6eef6;
   --accent-border: rgba(61, 90, 128, 0.28);
@@ -20,7 +20,7 @@
   --sidebar-bg: #1a1c20;
   --border: #31363d;
   --text: #ecebe6;
-  --muted: #a3a8b2;
+  --muted: #adb3bd;
   --accent: #7aa2d4;
   --accent-soft: rgba(122, 162, 212, 0.18);
   --accent-border: rgba(122, 162, 212, 0.42);
@@ -277,8 +277,9 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 0.75rem 0.85rem;
+  padding: 0.85rem 0.95rem;
   font-size: 0.88rem;
+  line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
 }
