@@ -4,21 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Draftpad</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23365374'/%3E%3Cpath d='M9 10h14M9 16h11M9 22h8' stroke='%23fffefb' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div id="workspace" class="workspace">
     <aside class="sidebar" aria-label="Saved drafts">
       <div class="sidebar-header">
-        <h1>Draftpad</h1>
-        <button id="new-draft-btn" class="btn btn-primary" type="button">New draft</button>
+        <div class="brand-group">
+          <h1 translate="no">Draftpad</h1>
+          <span id="draft-count" class="section-count" aria-label="Total drafts">1</span>
+        </div>
+        <button id="new-draft-btn" class="btn btn-primary" type="button">New</button>
       </div>
-      <input id="draft-search" class="search-input" type="search" placeholder="Filter drafts..." aria-label="Filter drafts">
+      <div class="search-wrap">
+        <input id="draft-search" class="search-input" type="search" placeholder="Filter" aria-label="Filter drafts">
+      </div>
       <ul id="draft-list" class="draft-list"></ul>
       <div class="sidebar-footer">
         <div class="sidebar-footer-actions">
-          <button id="backup-export-btn" class="btn btn-small" type="button">Backup JSON</button>
-          <button id="backup-import-btn" class="btn btn-small" type="button">Import JSON</button>
+          <button id="backup-export-btn" class="btn btn-small" type="button">Backup</button>
+          <button id="backup-import-btn" class="btn btn-small" type="button">Import</button>
           <input id="backup-file-input" type="file" accept="application/json,.json" hidden>
         </div>
         <p id="import-feedback" class="import-feedback" role="status" aria-live="polite"></p>
@@ -29,55 +35,65 @@
       <header class="editor-header">
         <span id="save-status" class="save-status" aria-live="polite">Saved</span>
         <div class="header-actions">
-          <button id="focus-mode-btn" class="btn" type="button" aria-pressed="false">Focus mode</button>
-          <button id="export-txt-btn" class="btn" type="button">Export .txt</button>
-          <button id="theme-toggle-btn" class="btn" type="button">Dark mode</button>
-          <button id="delete-draft-btn" class="btn btn-danger" type="button">Delete draft</button>
+          <button id="focus-mode-btn" class="btn btn-ghost" type="button" aria-pressed="false">Focus</button>
+          <button id="export-txt-btn" class="btn btn-ghost" type="button">Export .txt</button>
+          <button id="theme-toggle-btn" class="btn btn-ghost" type="button">Dark</button>
+          <button id="delete-draft-btn" class="btn btn-ghost btn-danger" type="button">Delete</button>
         </div>
       </header>
-      <input id="draft-title" class="title-input" type="text" placeholder="Untitled draft" aria-label="Draft title">
-      <textarea id="draft-body" class="body-input" placeholder="Start writing..." aria-label="Draft text"></textarea>
-      <div class="goal-bar" aria-label="Word count goal">
-        <div class="goal-controls">
-          <label for="word-goal">Goal</label>
-          <input id="word-goal" class="goal-input" type="number" min="0" step="50" placeholder="0" aria-label="Target word count">
-          <span id="goal-label" class="goal-label">No goal set</span>
+
+      <section class="editor-sheet" aria-label="Draft editor">
+        <input id="draft-title" class="title-input" type="text" placeholder="Title" aria-label="Draft title">
+        <textarea id="draft-body" class="body-input" aria-label="Draft text"></textarea>
+      </section>
+
+      <div class="editor-footer">
+        <div class="goal-bar">
+          <div class="goal-controls">
+            <label for="word-goal">Goal</label>
+            <input id="word-goal" class="goal-input" type="number" min="0" step="50" placeholder="500">
+            <span id="goal-label" class="goal-label"></span>
+          </div>
+          <div class="goal-track" role="progressbar" aria-label="Word goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goal-track">
+            <div id="goal-fill" class="goal-fill"></div>
+          </div>
         </div>
-        <div class="goal-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goal-track">
-          <div id="goal-fill" class="goal-fill"></div>
-        </div>
+
+        <footer class="metrics-bar">
+          <span id="word-count">0 words</span>
+          <span id="char-count">0 chars</span>
+          <span id="sentence-count">0 sentences</span>
+          <span id="paragraph-count">0 paragraphs</span>
+          <span id="read-time">0 min</span>
+        </footer>
+
+        <details class="extra-metrics">
+          <summary>Details</summary>
+          <div class="extra-metrics-body">
+            <span id="avg-sentence">Avg sentence: 0 words</span>
+            <span id="longest-sentence">Longest: 0 words</span>
+          </div>
+        </details>
       </div>
-      <footer class="metrics-bar">
-        <span id="word-count">0 words</span>
-        <span id="char-count">0 characters</span>
-        <span id="sentence-count">0 sentences</span>
-        <span id="paragraph-count">0 paragraphs</span>
-        <span id="read-time">0 min read</span>
-      </footer>
-      <details class="extra-metrics">
-        <summary>Sentence details</summary>
-        <div class="extra-metrics-body">
-          <span id="avg-sentence">Avg sentence: 0 words</span>
-          <span id="longest-sentence">Longest sentence: 0 words</span>
-        </div>
-      </details>
     </main>
 
-    <aside class="thread-panel" aria-label="Thread preview">
+    <aside class="thread-panel" aria-label="Thread">
       <div class="thread-header">
-        <h2>Thread preview</h2>
-        <select id="char-limit" class="select-input" aria-label="Character limit per post">
-          <option value="280">280 chars</option>
-          <option value="300">300 chars</option>
-          <option value="500">500 chars</option>
+        <div class="brand-group">
+          <h2>Thread</h2>
+          <span id="thread-count" class="section-count" aria-label="Total thread posts">0</span>
+        </div>
+        <select id="char-limit" class="select-input" aria-label="Character limit">
+          <option value="280">280</option>
+          <option value="300">300</option>
+          <option value="500">500</option>
         </select>
       </div>
-      <label class="checkbox-row">
-        <input id="number-posts" type="checkbox" checked>
-        <span>Add post numbering</span>
-      </label>
       <div class="thread-toolbar">
-        <p class="panel-hint">Use --- on its own line to force a post break.</p>
+        <label class="checkbox-row">
+          <input id="number-posts" type="checkbox" checked>
+          <span>Number posts</span>
+        </label>
         <button id="copy-thread-btn" class="btn btn-small" type="button">Copy all</button>
       </div>
       <ol id="thread-list" class="thread-list"></ol>

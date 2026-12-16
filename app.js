@@ -18,6 +18,7 @@
   const titleEl = document.getElementById("draft-title");
   const bodyEl = document.getElementById("draft-body");
   const listEl = document.getElementById("draft-list");
+  const draftCountEl = document.getElementById("draft-count");
   const searchEl = document.getElementById("draft-search");
   const newBtn = document.getElementById("new-draft-btn");
   const backupExportBtn = document.getElementById("backup-export-btn");
@@ -40,6 +41,7 @@
   const limitEl = document.getElementById("char-limit");
   const numberPostsEl = document.getElementById("number-posts");
   const threadListEl = document.getElementById("thread-list");
+  const threadCountEl = document.getElementById("thread-count");
   const copyThreadBtn = document.getElementById("copy-thread-btn");
   const wordGoalEl = document.getElementById("word-goal");
   const goalLabelEl = document.getElementById("goal-label");
@@ -58,7 +60,7 @@
 
   function applyPrefs() {
     document.documentElement.setAttribute("data-theme", prefs.theme);
-    themeBtn.textContent = prefs.theme === "dark" ? "Light mode" : "Dark mode";
+    themeBtn.textContent = prefs.theme === "dark" ? "Light" : "Dark";
     limitEl.value = String(prefs.charLimit);
     numberPostsEl.checked = prefs.numbered;
     wordGoalEl.value = prefs.wordGoal > 0 ? String(prefs.wordGoal) : "";
@@ -68,9 +70,10 @@
     return count + " " + (count === 1 ? singular : plural);
   }
 
+  const dateFormatter = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+
   function formatUpdatedTime(timestamp) {
-    const date = new Date(timestamp);
-    return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return dateFormatter.format(new Date(timestamp));
   }
 
   function getDraftLabel(draft) {
@@ -80,7 +83,7 @@
       .split(/\n+/)
       .map((line) => line.trim())
       .find(Boolean);
-    return firstLine ? firstLine.slice(0, 48) : "Untitled draft";
+    return firstLine ? firstLine.slice(0, 48) : "Untitled";
   }
 
   function sanitizeFilename(name) {
@@ -98,30 +101,47 @@
   function updateGoal(wordCount) {
     const goal = prefs.wordGoal;
     if (!goal || goal <= 0) {
-      goalLabelEl.textContent = "No goal set";
+      goalLabelEl.textContent = "";
       goalFillEl.style.width = "0%";
       goalFillEl.classList.remove("is-complete");
       goalTrackEl.setAttribute("aria-valuenow", "0");
       return;
     }
     const percent = Math.min(100, Math.round((wordCount / goal) * 100));
-    goalLabelEl.textContent = wordCount + " / " + goal + " words (" + percent + "%)";
+    goalLabelEl.textContent = wordCount + " / " + goal + " (" + percent + "%)";
     goalFillEl.style.width = percent + "%";
     goalFillEl.classList.toggle("is-complete", wordCount >= goal);
     goalTrackEl.setAttribute("aria-valuenow", String(percent));
   }
 
+  const copyState = new WeakMap();
+
+  function setCopyButtonState(buttonEl, label, isCopied) {
+    let state = copyState.get(buttonEl);
+    if (!state) {
+      state = { defaultLabel: buttonEl.textContent, timerId: null };
+      copyState.set(buttonEl, state);
+    }
+    clearTimeout(state.timerId);
+    buttonEl.textContent = label;
+    buttonEl.classList.toggle("is-copied", isCopied);
+    state.timerId = setTimeout(() => {
+      buttonEl.textContent = state.defaultLabel;
+      buttonEl.classList.remove("is-copied");
+      state.timerId = null;
+    }, 1200);
+  }
+
   async function copyText(text, buttonEl) {
-    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      setCopyButtonState(buttonEl, "Copy failed", false);
+      return;
+    }
     try {
       await navigator.clipboard.writeText(text);
-      const original = buttonEl.textContent;
-      buttonEl.textContent = "Copied";
-      setTimeout(() => {
-        buttonEl.textContent = original;
-      }, 1200);
+      setCopyButtonState(buttonEl, "Copied", true);
     } catch (_err) {
-      buttonEl.textContent = "Copy failed";
+      setCopyButtonState(buttonEl, "Copy failed", false);
     }
   }
 
@@ -149,13 +169,14 @@
 
   function renderThread() {
     const posts = getCurrentPosts();
+    threadCountEl.textContent = String(posts.length);
     copyThreadBtn.disabled = posts.length === 0;
     threadListEl.replaceChildren();
 
     if (posts.length === 0) {
       const empty = document.createElement("li");
       empty.className = "thread-empty";
-      empty.textContent = "Write in the editor to preview thread posts.";
+      empty.textContent = "No posts";
       threadListEl.appendChild(empty);
       return;
     }
@@ -172,13 +193,17 @@
       footer.className = "thread-card-footer";
 
       const label = document.createElement("span");
-      label.textContent = "Post " + (index + 1) + " of " + posts.length;
+      label.textContent = index + 1 + " / " + posts.length;
 
       const actions = document.createElement("div");
       actions.className = "thread-card-actions";
 
+      const measuredLength = measurePostLength(post);
       const count = document.createElement("span");
-      count.textContent = measurePostLength(post) + " / " + prefs.charLimit;
+      count.textContent = measuredLength + " / " + prefs.charLimit;
+      if (measuredLength > prefs.charLimit) {
+        count.className = "thread-count-over";
+      }
 
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
@@ -199,14 +224,13 @@
   function updateMetrics() {
     const metrics = analyzeDraft(bodyEl.value);
     wordEl.textContent = pluralize(metrics.words, "word", "words");
-    charEl.textContent = pluralize(metrics.characters, "character", "characters");
+    charEl.textContent = pluralize(metrics.characters, "char", "chars");
     sentenceEl.textContent = pluralize(metrics.sentences, "sentence", "sentences");
     paragraphEl.textContent = pluralize(metrics.paragraphs, "paragraph", "paragraphs");
-    readTimeEl.textContent =
-      metrics.readingMinutes === 0 ? "0 min read" : metrics.readingMinutes + " min read";
+    readTimeEl.textContent = metrics.readingMinutes + " min";
     avgSentenceEl.textContent = "Avg sentence: " + metrics.avgSentenceWords + " words";
     longestSentenceEl.textContent =
-      "Longest sentence: " + pluralize(metrics.longestSentenceWords, "word", "words");
+      "Longest: " + pluralize(metrics.longestSentenceWords, "word", "words");
     updateGoal(metrics.words);
     renderThread();
   }
@@ -221,12 +245,26 @@
   }
 
   function renderDraftList() {
+    draftCountEl.textContent = String(drafts.length);
     listEl.replaceChildren();
     const visibleDrafts = getVisibleDrafts();
     if (visibleDrafts.length === 0) {
       const empty = document.createElement("li");
       empty.className = "draft-empty";
-      empty.textContent = "No drafts match your filter.";
+      const message = document.createElement("span");
+      message.textContent = "No matches";
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "btn btn-small";
+      clearBtn.textContent = "Clear";
+      clearBtn.addEventListener("click", () => {
+        searchQuery = "";
+        searchEl.value = "";
+        renderDraftList();
+        searchEl.focus();
+      });
+      empty.appendChild(message);
+      empty.appendChild(clearBtn);
       listEl.appendChild(empty);
       return;
     }
@@ -234,7 +272,11 @@
       const li = document.createElement("li");
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "draft-item-btn" + (draft.id === activeId ? " is-active" : "");
+      const isActive = draft.id === activeId;
+      btn.className = "draft-item-btn" + (isActive ? " is-active" : "");
+      if (isActive) {
+        btn.setAttribute("aria-current", "true");
+      }
       btn.addEventListener("click", () => selectDraft(draft.id));
 
       const titleSpan = document.createElement("span");
@@ -246,11 +288,13 @@
         .split(/\n+/)
         .map((line) => line.trim())
         .filter(Boolean);
-      const previewLine = draft.title.trim() ? lines[0] || "Empty draft" : lines[1] || "Empty draft";
-      const previewSpan = document.createElement("span");
-      previewSpan.className = "draft-item-preview";
-      previewSpan.textContent = previewLine;
-      btn.appendChild(previewSpan);
+      const previewLine = draft.title.trim() ? lines[0] || "" : lines[1] || "";
+      if (previewLine) {
+        const previewSpan = document.createElement("span");
+        previewSpan.className = "draft-item-preview";
+        previewSpan.textContent = previewLine;
+        btn.appendChild(previewSpan);
+      }
 
       const metaSpan = document.createElement("span");
       metaSpan.className = "draft-item-meta";
@@ -295,7 +339,7 @@
 
   function handleChange() {
     updateMetrics();
-    statusEl.textContent = "Saving...";
+    statusEl.textContent = "Saving…";
     clearTimeout(saveTimer);
     saveTimer = setTimeout(flushSave, 350);
   }
@@ -315,7 +359,7 @@
   function deleteActiveDraft() {
     const current = getActiveDraft();
     const hasContent = Boolean(current.title.trim() || current.body.trim());
-    if (hasContent && !window.confirm("Delete this draft? This cannot be undone.")) {
+    if (hasContent && !window.confirm("Delete this draft?")) {
       return;
     }
     const remaining = drafts.filter((d) => d.id !== activeId);
@@ -338,7 +382,7 @@
     focusMode = Boolean(enabled);
     workspaceEl.classList.toggle("is-focus", focusMode);
     focusBtn.setAttribute("aria-pressed", String(focusMode));
-    focusBtn.textContent = focusMode ? "Exit focus" : "Focus mode";
+    focusBtn.textContent = focusMode ? "Exit focus" : "Focus";
   }
 
   focusBtn.addEventListener("click", () => {
@@ -443,7 +487,7 @@
       setFocusMode(!focusMode);
       return;
     }
-    if (mod && event.altKey && event.key.toLowerCase() === "n") {
+    if (mod && event.altKey && (event.code === "KeyN" || event.key.toLowerCase() === "n")) {
       event.preventDefault();
       createNewDraft();
       return;
